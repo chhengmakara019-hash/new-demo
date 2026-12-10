@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PalmVision AI | ប្រព័ន្ធចុះវត្តមាន</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap');
+  :root{
+    --navy:#12366f; --navy2:#173c78; --pink:#f46d94; --pink-soft:#fde4ec;
+    --blue-bg:#e5edff; --line:#d5e0ef; --ink:#152b4c; --muted:#65758d;
+    --white:#fff; --shadow:0 12px 32px rgba(27,59,112,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font-family:"Kantumruy Pro","Battambang",system-ui,sans-serif;background:var(--blue-bg)}
+  .topbar{height:62px;background:#344d7e;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:18px;position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-family:Georgia,serif;font-size:20px;white-space:nowrap}
+  .brand-mark{width:30px;height:30px;border:1px solid #d9e4ff;border-radius:50%;display:grid;place-items:center;font-size:17px}
+  .brand span:last-child{color:#ff91ad}
+  .navlinks{display:flex;align-items:center;justify-content:center;gap:30px;flex:1}
+  .navlinks a{color:#f6f7fc;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;opacity:.95}
+  .navlinks a:hover{color:#ffb4c8}
+  .nav-actions{display:flex;align-items:center;gap:8px}
+  .lang{border:1px solid rgba(255,255,255,.35);border-radius:24px;padding:7px 12px;color:white;background:transparent;font-weight:700}
+  .lang.active{background:#fff;color:var(--navy)}
+  .login{border:0;background:var(--pink);color:#fff;border-radius:24px;padding:10px 18px;font-family:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+  .hero{min-height:162px;background:var(--pink-soft);text-align:center;padding:22px 18px 28px}
+  .hero h1{margin:0 0 5px;color:#12366f;font-size:clamp(34px,5vw,50px);line-height:1.35;font-weight:700}
+  .hero p{margin:0 auto;max-width:700px;color:#59647b;font-size:16px;line-height:1.8}
+  main{max-width:1220px;margin:0 auto;padding:42px 30px 70px}
+  .tabs{width:min(405px,100%);height:50px;margin:0 auto 23px;padding:3px;border:1.5px solid var(--navy);border-radius:28px;background:#fff;display:flex}
+  .tab{flex:1;border:0;border-radius:24px;background:transparent;color:var(--navy);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+  .tab.active{background:var(--navy);color:#fff;outline:2px solid var(--pink);outline-offset:-2px}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 22px 26px;box-shadow:var(--shadow);min-width:0}
+  .card h2{margin:0 0 18px;color:var(--navy);font-size:23px;font-weight:700}
+  .field{margin:0 0 15px}
+  label{display:block;margin-bottom:6px;font-size:14px;font-weight:700;color:#172a46}
+  input[type="text"],input[type="date"],input[type="time"]{width:100%;height:43px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:0 13px;font:14px "Kantumruy Pro",sans-serif;color:var(--ink);outline:none}
+  input:focus{border-color:#6e91ca;box-shadow:0 0 0 3px rgba(43,95,169,.1)}
+  .date-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .remember{display:flex;align-items:center;gap:8px;color:#59647b;font-size:13px;margin:8px 0 2px 194px}
+  .remember input{width:18px;height:18px;accent-color:var(--navy)}
+  .scan-label{margin:4px 0 8px;font-size:14px;font-weight:700}
+  .scan-wrap{width:220px;height:294px;margin:0 auto 16px;border-radius:24px;background:var(--navy);display:grid;place-items:center;overflow:hidden}
+  .hand{width:150px;height:220px}
+  .hand path{fill:none;stroke:#d6e5ff;stroke-width:1.8;stroke-dasharray:5 5;stroke-linecap:round;stroke-linejoin:round}
+  .scan-btn{display:block;margin:0 auto;border:0;border-radius:24px;background:var(--pink);color:white;padding:11px 25px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+  .scan-btn:hover,.login:hover{background:#e95784;transform:translateY(-1px)}
+  .status{text-align:center;color:var(--muted);font-size:13px;min-height:22px;margin:9px 0 0}
+  .hidden{display:none!important}
+  footer{text-align:center;color:#6c7c96;font-size:12px;padding:18px}
+  @media(max-width:850px){.navlinks{gap:14px}.navlinks a{font-size:12px}.cards{gap:14px}.card{padding:20px 16px}.remember{margin-left:0;justify-content:flex-end}}
+  @media(max-width:650px){
+    .topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:12px 14px}
+    .navlinks{order:3;flex-basis:100%;overflow:auto;justify-content:flex-start;padding:6px 0 2px}
+    .nav-actions{margin-left:auto}.login{padding:8px 12px;font-size:12px}
+    .hero{min-height:145px;padding-top:20px}.hero p{font-size:14px}
+    main{padding:28px 14px 45px}.cards{grid-template-columns:1fr}.card{border-radius:18px}
+    .scan-wrap{width:min(220px,75%);height:275px}.date-row{gap:10px}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="PalmVision AI home"><span class="brand-mark">✋</span><span>PalmVision <span>AI</span></span></a>
+  <nav class="navlinks" aria-label="Main navigation">
+    <a href="#">ទំព័រដើម</a><a href="#">ការចុះវត្តមាន</a><a href="#">ប្រវត្តិវត្តមាន</a><a href="#">គណនី</a><a href="#">សំណួរជំនួយ</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="lang" type="button" onclick="setLanguage('EN')">EN</button>
+    <button class="lang active" type="button" onclick="setLanguage('ខ្មែរ')">ខ្មែរ</button>
+    <button class="login" type="button" onclick="alert('មុខងារចូលគណនី')">ចូលគណនី</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>វត្តមាន</h1>
+  <p>ប្រព័ន្ធចុះបញ្ជីវត្តមានដោយប្រើបច្ចេកវិទ្យា PalmVision AI ដើម្បីធ្វើឱ្យការគ្រប់គ្រងវត្តមានកាន់តែងាយស្រួល និងមានប្រសិទ្ធភាព។</p>
+</section>
+
+<main>
+  <div class="tabs" role="tablist" aria-label="Attendance mode">
+    <button class="tab active" id="timeTab" role="tab" aria-selected="true" onclick="switchMode('time')">កត់ត្រាវត្តមាន</button>
+    <button class="tab" id="scanTab" role="tab" aria-selected="false" onclick="switchMode('scan')">រូបស្កេនដៃ</button>
+  </div>
+
+  <section class="cards" id="timeMode">
+    <article class="card">
+      <h2>វត្តមានព្រឹក</h2>
+      <div class="field"><label for="morningName">ឈ្មោះ (ប្រើប្រាស់)</label><input id="morningName" type="text" autocomplete="name"></div>
+      <div class="date-row">
+        <div class="field"><label for="morningDate">ថ្ងៃចុះវត្តមាន</label><input id="morningDate" type="date"></div>
+        <div class="field"><label for="morningTime">ម៉ោងចុះវត្តមាន</label><input id="morningTime" type="time"></div>
+      </div>
+      <label class="remember"><input type="checkbox"> ចងចាំព័ត៌មានវត្តមាន</label>
+    </article>
+    <article class="card">
+      <h2>វត្តមានល្ងាច</h2>
+      <div class="field"><label for="eveningName">ឈ្មោះ (ប្រើប្រាស់)</label><input id="eveningName" type="text" autocomplete="name"></div>
+      <div class="date-row">
+        <div class="field"><label for="eveningDate">ថ្ងៃចុះវត្តមាន</label><input id="eveningDate" type="date"></div>
+        <div class="field"><label for="eveningTime">ម៉ោងចុះវត្តមាន</label><input id="eveningTime" type="time"></div>
+      </div>
+      <label class="remember"><input type="checkbox"> ចងចាំព័ត៌មានវត្តមាន</label>
+    </article>
+  </section>
+
+  <section class="cards hidden" id="scanMode">
+    <article class="card">
+      <h2>វត្តមានព្រឹក</h2>
+      <div class="field"><label for="morningScanName">ឈ្មោះ (ប្រើប្រាស់)</label><input id="morningScanName" type="text"></div>
+      <div class="scan-label">រូបស្កេនដៃ</div>
+      <div class="scan-wrap" aria-label="Hand scan illustration">
+        <svg class="hand" viewBox="0 0 150 220" role="img" aria-label="Outline of a hand">
+          <path d="M73 205 C70 174 66 150 52 132 L31 103 C23 91 27 78 37 74 C47 70 54 78 61 88 L70 101 L69 49 C69 36 77 30 84 35 C90 38 90 45 90 53 L91 91 L96 30 C97 18 105 14 112 19 C118 23 117 31 116 40 L112 93 L121 47 C124 36 132 34 138 39 C144 44 141 52 139 61 L128 116 C123 139 124 169 126 205"/>
+          <path d="M90 91 L91 53 M112 93 L116 40 M128 116 L139 61"/>
+        </svg>
+      </div>
+      <button class="scan-btn" onclick="scanHand('morningStatus')">ស្កេនវត្តមាន</button>
+      <p class="status" id="morningStatus" aria-live="polite"></p>
+    </article>
+    <article class="card">
+      <h2>វត្តមានល្ងាច</h2>
+      <div class="field"><label for="eveningScanName">ឈ្មោះ (ប្រើប្រាស់)</label><input id="eveningScanName" type="text"></div>
+      <div class="scan-label">រូបស្កេនដៃ</div>
+      <div class="scan-wrap" aria-label="Hand scan illustration">
+        <svg class="hand" viewBox="0 0 150 220" role="img" aria-label="Outline of a hand">
+          <path d="M73 205 C70 174 66 150 52 132 L31 103 C23 91 27 78 37 74 C47 70 54 78 61 88 L70 101 L69 49 C69 36 77 30 84 35 C90 38 90 45 90 53 L91 91 L96 30 C97 18 105 14 112 19 C118 23 117 31 116 40 L112 93 L121 47 C124 36 132 34 138 39 C144 44 141 52 139 61 L128 116 C123 139 124 169 126 205"/>
+          <path d="M90 91 L91 53 M112 93 L116 40 M128 116 L139 61"/>
+        </svg>
+      </div>
+      <button class="scan-btn" onclick="scanHand('eveningStatus')">ស្កេនវត្តមាន</button>
+      <p class="status" id="eveningStatus" aria-live="polite"></p>
+    </article>
+  </section>
+</main>
+<footer>© 2026 PalmVision AI. All rights reserved.</footer>
+<script>
+  function switchMode(mode){
+    const time = mode === 'time';
+    document.getElementById('timeMode').classList.toggle('hidden', !time);
+    document.getElementById('scanMode').classList.toggle('hidden', time);
+    document.getElementById('timeTab').classList.toggle('active', time);
+    document.getElementById('scanTab').classList.toggle('active', !time);
+    document.getElementById('timeTab').setAttribute('aria-selected', String(time));
+    document.getElementById('scanTab').setAttribute('aria-selected', String(!time));
+  }
+  function scanHand(statusId){
+    const status = document.getElementById(statusId);
+    status.textContent = 'កំពុងរៀបចំការស្កេន...';
+    window.setTimeout(() => {
+      status.textContent = 'នេះជាគំរូបង្ហាញប៉ុណ្ណោះ — ត្រូវភ្ជាប់ឧបករណ៍ស្កេនដៃ ដើម្បីប្រើប្រាស់ពិតប្រាកដ។';
+    }, 700);
+  }
+  function setLanguage(language){
+    document.querySelectorAll('.lang').forEach(button => button.classList.toggle('active', button.textContent.trim() === language));
+  }
+  // Fill date and time fields with the current local values.
+  const now = new Date();
+  const localDate = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const localTime = now.toTimeString().slice(0,5);
+  ['morningDate','eveningDate'].forEach(id => document.getElementById(id).value = localDate);
+  ['morningTime','eveningTime'].forEach(id => document.getElementById(id).value = localTime);
+</script>
+</body>
+</html>
